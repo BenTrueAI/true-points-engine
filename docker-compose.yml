@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: truepoints
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  points-engine:
+    build: .
+    ports:
+      - '3001:3001'
+    environment:
+      NODE_ENV: development
+      PORT: 3001
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/truepoints
+      AUTH_JWT_SECRET: dev-secret-change-in-production
+      APP_BASE_URL: https://app.true.trading
+      CORS_ORIGINS: https://app.true.trading,http://localhost:3000
+      PAYOUT_CRON: '0 0 * * 1'
+      SWAP_TIERED_ENABLED: 'false'
+      ADMIN_API_KEY: dev-admin-key
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # For development with hot reload:
+    # volumes:
+    #   - ./src:/app/src
+    # command: npm run dev
+
+volumes:
+  pgdata:
