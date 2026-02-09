@@ -165,7 +165,7 @@ export class SwapIntegrationService {
 
     const res = await fetch(`${JUPITER_API}/quote?${qs}`);
     if (!res.ok) throw new Error(`Jupiter quote failed: ${res.status} ${await res.text()}`);
-    return res.json();
+    return (await res.json()) as JupiterQuoteResponse;
   }
 
   // ----------------------------------------------------------
@@ -186,7 +186,7 @@ export class SwapIntegrationService {
       }),
     });
     if (!res.ok) throw new Error(`Jupiter swap tx failed: ${res.status} ${await res.text()}`);
-    return res.json();
+    return (await res.json()) as JupiterSwapResponse;
   }
 
   // ----------------------------------------------------------
@@ -203,7 +203,7 @@ export class SwapIntegrationService {
 
     const res = await fetch(`${RAYDIUM_API}/compute/swap-base-in?${qs}`);
     if (!res.ok) throw new Error(`Raydium quote failed: ${res.status} ${await res.text()}`);
-    return res.json();
+    return (await res.json()) as RaydiumSwapQuoteResponse;
   }
 
   // ----------------------------------------------------------
@@ -223,7 +223,7 @@ export class SwapIntegrationService {
       }),
     });
     if (!res.ok) throw new Error(`Raydium swap tx failed: ${res.status} ${await res.text()}`);
-    return res.json();
+    return (await res.json()) as { data: { transaction: string } };
   }
 
   // ----------------------------------------------------------
